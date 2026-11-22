@@ -8,7 +8,6 @@ function virtualenv_info {
 setopt prompt_subst
 
 autoload -U add-zsh-hook
-autoload -Uz vcs_info
 autoload -U colors && colors
 
 # use extended color palette if available
@@ -26,24 +25,7 @@ else
     limegreen="%F{green}"
 fi
 
-# enable VCS systems you use
-zstyle ':vcs_info:*' enable git
-
-# check-for-changes can be really slow.
-# you should disable it, if you work with large repositories
-# set formats
-# %b - branchname
-# %a - action (e.g. rebase-i)
-# %R - repository path
-# %S - path in the repository
 PR_RST="%f"
-FMT_BRANCH="(%{$turquoise%}%b${PR_RST})"
-FMT_ACTION="(%{$limegreen%}%a${PR_RST})"
-
-zstyle ':vcs_info:*:prompt:*' actionformats "${FMT_BRANCH}${FMT_ACTION}"
-zstyle ':vcs_info:*:prompt:*' formats       "${FMT_BRANCH}"
-zstyle ':vcs_info:*:prompt:*' nvcsformats   ""
-
 
 typeset -g KYOSHI_GIT=""
 typeset -g KYOSHI_GIT_PWD=""

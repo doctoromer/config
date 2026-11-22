@@ -240,24 +240,6 @@ M["LuaSnip"] = function()
     }
 end
 
-M["Navigator.nvim"] = function()
-    local navigator = require("Navigator")
-    local modes = { "n", "i", "c" }
-
-    return {
-        {
-            itemgroup = "Navigation",
-            description = "Move around",
-            keymaps = {
-                { "<M-h>", navigator.left, description = "Tmux left", mode = modes },
-                { "<M-j>", navigator.down, description = "Tmux down", mode = modes },
-                { "<M-k>", navigator.up, description = "Tmux up", mode = modes },
-                { "<M-l>", navigator.right, description = "Tmux right", mode = modes },
-            },
-        },
-    }
-end
-
 M["color-converter.nvim"] = function()
     return {
         {

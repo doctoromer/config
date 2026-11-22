@@ -8,6 +8,7 @@ function virtualenv_info {
 setopt prompt_subst
 
 autoload -U add-zsh-hook
+zmodload zsh/datetime
 autoload -U colors && colors
 
 # use extended color palette if available
@@ -29,6 +30,8 @@ PR_RST="%f"
 
 typeset -g KYOSHI_GIT=""
 typeset -g KYOSHI_GIT_PWD=""
+typeset -gi KYOSHI_GIT_STALE=1
+typeset -gF KYOSHI_GIT_TIME=0
 
 function kyoshi_git_render {
     KYOSHI_GIT=""
@@ -60,13 +63,24 @@ function kyoshi_precmd {
     if [[ $PWD != $KYOSHI_GIT_PWD ]]; then
         KYOSHI_GIT=""
         KYOSHI_GIT_PWD=$PWD
+        KYOSHI_GIT_STALE=1
     fi
     (( $+functions[gitstatus_query] )) || return
+    # Scanning untracked files in a large repo is expensive, so skip empty
+    # prompts, but still refresh now and then to catch outside changes
+    (( KYOSHI_GIT_STALE || EPOCHREALTIME - KYOSHI_GIT_TIME > 5 )) || return
+    KYOSHI_GIT_STALE=0
+    KYOSHI_GIT_TIME=$EPOCHREALTIME
     # Draw the prompt immediately and fill in git status when it is ready
     gitstatus_query -t 0 -c kyoshi_git_callback KYOSHI || return
     [[ $VCS_STATUS_RESULT == tout ]] || kyoshi_git_render
 }
 add-zsh-hook precmd kyoshi_precmd
+
+function kyoshi_preexec {
+    KYOSHI_GIT_STALE=1
+}
+add-zsh-hook preexec kyoshi_preexec
 
 (( $+functions[gitstatus_start] )) && gitstatus_stop KYOSHI && gitstatus_start KYOSHI
 

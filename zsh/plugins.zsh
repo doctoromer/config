@@ -14,6 +14,18 @@ zcomet load zsh-users/zsh-syntax-highlighting
 zcomet load MichaelAquilina/zsh-you-should-use
 zcomet load zsh-users/zsh-history-substring-search
 
+# The plugin version must match the gitstatusd version in binaries.json
+if (( $+commands[gitstatusd] )); then
+    export GITSTATUS_DAEMON=${commands[gitstatusd]}
+    export GITSTATUS_AUTO_INSTALL=0
+fi
+# The plugin refuses to be sourced in non-interactive shells (e.g. `cool download`)
+if [[ -o interactive ]]; then
+    zcomet load romkatv/gitstatus@v1.5.4
+else
+    zcomet fpath romkatv/gitstatus@v1.5.4
+fi
+
 export HISTORY_SUBSTRING_SEARCH_PREFIXED=true
 
 zmodload zsh/terminfo

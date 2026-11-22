@@ -49,13 +49,18 @@ function kyoshi_git_render {
 function kyoshi_git_callback {
     # A slow query from a previous prompt must not overwrite the current one
     [[ $PWD == $KYOSHI_GIT_PWD ]] || return
+    local previous=$KYOSHI_GIT
     kyoshi_git_render
+    [[ $KYOSHI_GIT == $previous ]] && return
     zle && zle reset-prompt && zle -R
 }
 
 function kyoshi_precmd {
-    KYOSHI_GIT=""
-    KYOSHI_GIT_PWD=$PWD
+    # Keep the last known status while refreshing to avoid flicker
+    if [[ $PWD != $KYOSHI_GIT_PWD ]]; then
+        KYOSHI_GIT=""
+        KYOSHI_GIT_PWD=$PWD
+    fi
     (( $+functions[gitstatus_query] )) || return
     # Draw the prompt immediately and fill in git status when it is ready
     gitstatus_query -t 0 -c kyoshi_git_callback KYOSHI || return

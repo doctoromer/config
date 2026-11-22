@@ -5,8 +5,6 @@ export VIRTUAL_ENV_DISABLE_PROMPT=1
 function virtualenv_info {
     [ $VIRTUAL_ENV ] && echo '('%F{blue}`basename $VIRTUAL_ENV`%f') '
 }
-PR_GIT_UPDATE=1
-
 setopt prompt_subst
 
 autoload -U add-zsh-hook
@@ -47,49 +45,42 @@ zstyle ':vcs_info:*:prompt:*' formats       "${FMT_BRANCH}"
 zstyle ':vcs_info:*:prompt:*' nvcsformats   ""
 
 
-# Update vcs info when git command is executed
-function kyoshi_preexec {
-    case "$2" in
-        *git*)
-            PR_GIT_UPDATE=1
-            ;;
-    esac
-}
-add-zsh-hook preexec kyoshi_preexec
+typeset -g KYOSHI_GIT=""
+typeset -g KYOSHI_GIT_PWD=""
 
-# Update vcs info when changing directory
-function kyoshi_chpwd {
-    PR_GIT_UPDATE=1
+function kyoshi_git_render {
+    KYOSHI_GIT=""
+    [[ $VCS_STATUS_RESULT == ok-* ]] || return
+
+    local ref=${VCS_STATUS_LOCAL_BRANCH:-${VCS_STATUS_TAG:-@${VCS_STATUS_COMMIT[1,8]}}}
+    local markers=""
+    (( VCS_STATUS_HAS_UNSTAGED )) && markers+="%F{yellow}*"
+    (( VCS_STATUS_HAS_STAGED )) && markers+="%{$limegreen%}+"
+    (( VCS_STATUS_HAS_UNTRACKED )) && markers+="%{$hotpink%}?"
+
+    KYOSHI_GIT="(%{$turquoise%}${ref//\%/%%}${markers:+ $markers}${PR_RST})"
+    [[ -n $VCS_STATUS_ACTION ]] &&
+        KYOSHI_GIT+="(%{$limegreen%}${VCS_STATUS_ACTION//\%/%%}${PR_RST})"
+    KYOSHI_GIT+=" "
 }
-add-zsh-hook chpwd kyoshi_chpwd
+
+function kyoshi_git_callback {
+    # A slow query from a previous prompt must not overwrite the current one
+    [[ $PWD == $KYOSHI_GIT_PWD ]] || return
+    kyoshi_git_render
+    zle && zle reset-prompt && zle -R
+}
 
 function kyoshi_precmd {
-    if [[ -n "$PR_GIT_UPDATE" ]] ; then
-        local markers=""
-
-        if ! git diff --quiet 2> /dev/null; then
-            markers="${markers}%F{yellow}*"
-        fi
-        if ! git diff --cached --quiet 2> /dev/null; then
-            markers="${markers}%{$limegreen%}+"
-        fi
-        if git ls-files --other --exclude-standard 2> /dev/null | grep -q "."; then
-            markers="${markers}%{$hotpink%}?"
-        fi
-
-        if [[ -n "$markers" ]]; then
-            FMT_BRANCH="(%{$turquoise%}%b ${markers}${PR_RST})"
-        else
-            FMT_BRANCH="(%{$turquoise%}%b${PR_RST})"
-        fi
-
-        # This sets the $vcs_info_msg_0_ part of the PROMPT
-        zstyle ':vcs_info:*:prompt:*' formats "${FMT_BRANCH} "
-
-        vcs_info 'prompt'
-        PR_GIT_UPDATE=
-    fi
+    KYOSHI_GIT=""
+    KYOSHI_GIT_PWD=$PWD
+    (( $+functions[gitstatus_query] )) || return
+    # Draw the prompt immediately and fill in git status when it is ready
+    gitstatus_query -t 0 -c kyoshi_git_callback KYOSHI || return
+    [[ $VCS_STATUS_RESULT == tout ]] || kyoshi_git_render
 }
 add-zsh-hook precmd kyoshi_precmd
 
-PROMPT=$'%{$purple%}%n${PR_RST} %{${fg_bold[red]}%}:: %{$limegreen%}%4~${PR_RST} $vcs_info_msg_0_$(virtualenv_info)%{${fg[blue]}%}»%{${reset_color}%} '
+(( $+functions[gitstatus_start] )) && gitstatus_stop KYOSHI && gitstatus_start KYOSHI
+
+PROMPT=$'%{$purple%}%n${PR_RST} %{${fg_bold[red]}%}:: %{$limegreen%}%4~${PR_RST} $KYOSHI_GIT$(virtualenv_info)%{${fg[blue]}%}»%{${reset_color}%} '

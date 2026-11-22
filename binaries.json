@@ -90,5 +90,13 @@
             "[^/]*/fd": "usr/bin/fd",
             "[^/]*/fd.1": "usr/share/man/man1/fd.1"
         }
+    },
+    "gitstatusd": {
+        "repo": "romkatv/gitstatus",
+        "tag": "v1.5.4",
+        "asset_regex": "gitstatusd-linux-x86_64\\.tar\\.gz",
+        "file_map": {
+            "gitstatusd-linux-x86_64": "usr/bin/gitstatusd"
+        }
     }
 }

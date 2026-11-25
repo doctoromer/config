@@ -1,11 +1,6 @@
-# Style
-
-Use ASD-STE100.
-
 # Comments
 
-Add comments ONLY for unclear or weird things. Don't tell what the code does, tell **why** it does it.
-Comments should short.
+Add comments ONLY for unclear or weird things. Keep them short.
 
 # Committing
 
@@ -16,22 +11,18 @@ The style:
 
 - Imperative mood, capitalized first word, no trailing period.
   e.g. `Add the reference source trait`, `Remove unused method`, `Use the new API`.
-- When commiting formatting/linting fixes always use the message: `Fix formatting`.
+- When committing formatting/linting fixes always use the message: `Fix formatting`.
 - Use `Start implementing X` / `Start refactoring X` for the first commit of
-  incremental work that doesn't work on it's own yet.
-- Prefer these verbs: Add, Remove, Fix, Use, Implement, Refactor, Rename, Move,
-  Split, Simplify, Deduplicate, Extract, Cache, Support, Convert, Propagate errors.
-- Reference real symbols/fields/functions by name.
+  incremental work that doesn't work on its own yet.
 - do not write a message body, only one line message.
 
 # Executing plans
-- Implement plans in small steps, one logical change per step.
 - "Plan this" means write the plan ONLY, Do not implement it.
 - Do NOT commit the plan/docs.
 
 # Staging & committing changes
-- Stage ONLY the change in question. Never stage or commit debug prints,
-  timers, profiling code, benchmarks, spec files, plans, or docs.
+- Stage ONLY the change in question. Never stage or commit plans or spec files.
+- Leave docs uncommitted by default. Commit them when the user explicitly requests it.
 
 # Reviewing branches/PRs
 - Report only major / high-severity issues with real concerns. Skip nitpicks

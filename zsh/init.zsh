@@ -3,6 +3,7 @@ CURRENT_DIR=$(dirname $(realpath $0))
 source $CURRENT_DIR/plugins.zsh
 source $CURRENT_DIR/alias.zsh
 source $CURRENT_DIR/theme.zsh
+source $CURRENT_DIR/remote.zsh
 
 bindkey "${terminfo[kRIT5]}" forward-word
 bindkey "${terminfo[kLFT5]}" backward-word
